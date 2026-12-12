@@ -18,10 +18,7 @@ describe('AccessReviewRepository', () => {
     const target = originalReviews[0];
     const unrelated = originalReviews[1];
 
-    const updated = repository.recordDecision(
-      target.id,
-      'approved',
-    );
+    const updated = repository.recordDecision(target.id, 'approved');
 
     expect(updated.decision).toBe('approved');
     expect(updated.reviewedAt).toBeDefined();
@@ -32,9 +29,7 @@ describe('AccessReviewRepository', () => {
   });
 
   it('rejects decisions for unknown review identifiers', () => {
-    expect(() =>
-      repository.recordDecision('missing-review', 'revoked'),
-    ).toThrowError(
+    expect(() => repository.recordDecision('missing-review', 'revoked')).toThrowError(
       'Access review not found: missing-review',
     );
   });

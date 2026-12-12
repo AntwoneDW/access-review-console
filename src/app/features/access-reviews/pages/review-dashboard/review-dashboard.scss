@@ -107,12 +107,7 @@ h2 {
 
 .summary-card--danger {
   border-color: #f4c7c3;
-  background:
-    linear-gradient(
-      135deg,
-      var(--color-danger-soft),
-      #fff 72%
-    );
+  background: linear-gradient(135deg, var(--color-danger-soft), #fff 72%);
 }
 
 .summary-card--danger strong {

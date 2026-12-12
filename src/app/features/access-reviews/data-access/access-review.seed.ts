@@ -6,9 +6,7 @@ const DAY_IN_MILLISECONDS = 86_400_000;
  * Produces an ISO timestamp relative to application startup.
  */
 function dateFromToday(dayOffset: number): string {
-  return new Date(
-    Date.now() + dayOffset * DAY_IN_MILLISECONDS,
-  ).toISOString();
+  return new Date(Date.now() + dayOffset * DAY_IN_MILLISECONDS).toISOString();
 }
 
 /**

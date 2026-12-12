@@ -1,24 +1,11 @@
-export const RISK_LEVELS = [
-  'critical',
-  'high',
-  'medium',
-  'low',
-] as const;
+export const RISK_LEVELS = ['critical', 'high', 'medium', 'low'] as const;
 
-export const REVIEW_DECISIONS = [
-  'pending',
-  'approved',
-  'revoked',
-  'escalated',
-] as const;
+export const REVIEW_DECISIONS = ['pending', 'approved', 'revoked', 'escalated'] as const;
 
 export type RiskLevel = (typeof RISK_LEVELS)[number];
 export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
 
-export type ResolvedReviewDecision = Exclude<
-  ReviewDecision,
-  'pending'
->;
+export type ResolvedReviewDecision = Exclude<ReviewDecision, 'pending'>;
 
 /**
  * Represents one identity entitlement within an access certification campaign.

@@ -1,11 +1,5 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AccessReviewRepository } from '../../data-access/access-review-repository';
 import {
   AccessReviewItem,
@@ -54,13 +48,11 @@ export class ReviewDashboard {
 
   protected readonly searchTerm = signal('');
   protected readonly riskFilter = signal<RiskFilter>('all');
-  protected readonly decisionFilter =
-    signal<DecisionFilter>('pending');
+  protected readonly decisionFilter = signal<DecisionFilter>('pending');
 
   protected readonly activityMessage = signal('');
 
-  protected readonly riskOptions:
-    readonly FilterOption<RiskFilter>[] = [
+  protected readonly riskOptions: readonly FilterOption<RiskFilter>[] = [
     { label: 'All risks', value: 'all' },
     { label: 'Critical', value: 'critical' },
     { label: 'High', value: 'high' },
@@ -68,8 +60,7 @@ export class ReviewDashboard {
     { label: 'Low', value: 'low' },
   ];
 
-  protected readonly decisionOptions:
-    readonly FilterOption<DecisionFilter>[] = [
+  protected readonly decisionOptions: readonly FilterOption<DecisionFilter>[] = [
     { label: 'All decisions', value: 'all' },
     { label: 'Pending', value: 'pending' },
     { label: 'Approved', value: 'approved' },
@@ -81,50 +72,30 @@ export class ReviewDashboard {
   // until a dependency changes.
   protected readonly summary = computed<ReviewSummary>(() => {
     const reviews = this.reviews();
-    const pending = reviews.filter(
-      (review) => review.decision === 'pending',
-    );
+    const pending = reviews.filter((review) => review.decision === 'pending');
 
     const completed = reviews.length - pending.length;
 
     return {
       total: reviews.length,
       pending: pending.length,
-      criticalOpen: pending.filter(
-        (review) => review.risk === 'critical',
-      ).length,
-      overdue: pending.filter(
-        (review) =>
-          new Date(review.dueAt).getTime() < Date.now(),
-      ).length,
-      completionRate:
-        reviews.length === 0
-          ? 0
-          : Math.round((completed / reviews.length) * 100),
+      criticalOpen: pending.filter((review) => review.risk === 'critical').length,
+      overdue: pending.filter((review) => new Date(review.dueAt).getTime() < Date.now()).length,
+      completionRate: reviews.length === 0 ? 0 : Math.round((completed / reviews.length) * 100),
     };
   });
 
   // Filtered rows are derived state. The repository remains the
   // authoritative collection.
-  protected readonly filteredReviews = computed<
-    readonly AccessReviewItem[]
-  >(() => {
-    const searchTerm = this.searchTerm()
-      .trim()
-      .toLocaleLowerCase();
+  protected readonly filteredReviews = computed<readonly AccessReviewItem[]>(() => {
+    const searchTerm = this.searchTerm().trim().toLocaleLowerCase();
 
     const risk = this.riskFilter();
     const decision = this.decisionFilter();
 
     return this.reviews()
-      .filter(
-        (review) => risk === 'all' || review.risk === risk,
-      )
-      .filter(
-        (review) =>
-          decision === 'all' ||
-          review.decision === decision,
-      )
+      .filter((review) => risk === 'all' || review.risk === risk)
+      .filter((review) => decision === 'all' || review.decision === decision)
       .filter((review) => {
         if (!searchTerm) {
           return true;
@@ -136,19 +107,12 @@ export class ReviewDashboard {
           review.department,
           review.applicationName,
           review.entitlementName,
-        ].some((value) =>
-          value.toLocaleLowerCase().includes(searchTerm),
-        );
+        ].some((value) => value.toLocaleLowerCase().includes(searchTerm));
       })
       .sort((left, right) => {
-        const riskDifference =
-          RISK_PRIORITY[left.risk] -
-          RISK_PRIORITY[right.risk];
+        const riskDifference = RISK_PRIORITY[left.risk] - RISK_PRIORITY[right.risk];
 
-        return (
-          riskDifference ||
-          left.dueAt.localeCompare(right.dueAt)
-        );
+        return riskDifference || left.dueAt.localeCompare(right.dueAt);
       });
   });
 
@@ -163,9 +127,7 @@ export class ReviewDashboard {
    * Applies a risk option emitted by the controlled select element.
    */
   protected updateRiskFilter(value: string): void {
-    const option = this.riskOptions.find(
-      (candidate) => candidate.value === value,
-    );
+    const option = this.riskOptions.find((candidate) => candidate.value === value);
 
     if (option) {
       this.riskFilter.set(option.value);
@@ -176,9 +138,7 @@ export class ReviewDashboard {
    * Applies a decision option emitted by the controlled select element.
    */
   protected updateDecisionFilter(value: string): void {
-    const option = this.decisionOptions.find(
-      (candidate) => candidate.value === value,
-    );
+    const option = this.decisionOptions.find((candidate) => candidate.value === value);
 
     if (option) {
       this.decisionFilter.set(option.value);
@@ -189,14 +149,8 @@ export class ReviewDashboard {
    * Records a decision and announces the state change to
    * assistive technology.
    */
-  protected recordDecision(
-    reviewId: string,
-    decision: ResolvedReviewDecision,
-  ): void {
-    const review = this.#repository.recordDecision(
-      reviewId,
-      decision,
-    );
+  protected recordDecision(reviewId: string, decision: ResolvedReviewDecision): void {
+    const review = this.#repository.recordDecision(reviewId, decision);
 
     this.activityMessage.set(
       `${review.identityName}'s ${review.entitlementName} access was ${decision}.`,
