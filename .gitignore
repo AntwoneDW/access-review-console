@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+access-review-console.iml
+*.iml
+
 # Node
 /node_modules
 npm-debug.log
