@@ -1,0 +1,203 @@
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Q4 access certification</p>
+
+      <h1 id="dashboard-title">Access review campaign</h1>
+
+      <p class="page-header__description">
+        Resolve elevated entitlements before the campaign closes.
+      </p>
+    </div>
+
+    <span class="campaign-status">
+      <span class="campaign-status__indicator" aria-hidden="true"></span>
+      Campaign active
+    </span>
+  </header>
+
+  <div class="summary-grid" aria-label="Campaign summary">
+    <article class="summary-card">
+      <span class="summary-card__label"> Total assignments </span>
+
+      <strong>{{ summary().total }}</strong>
+      <span>In the current campaign</span>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-card__label"> Pending review </span>
+
+      <strong>{{ summary().pending }}</strong>
+      <span>Awaiting a decision</span>
+    </article>
+
+    <article class="summary-card summary-card--danger">
+      <span class="summary-card__label"> Critical and open </span>
+
+      <strong>{{ summary().criticalOpen }}</strong>
+      <span>Requires priority review</span>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-card__label"> Completion </span>
+
+      <strong>{{ summary().completionRate }}%</strong>
+      <span>{{ summary().overdue }} overdue</span>
+    </article>
+  </div>
+
+  <section class="review-panel" aria-labelledby="review-queue-title">
+    <div class="review-panel__header">
+      <div>
+        <h2 id="review-queue-title">Review queue</h2>
+
+        <p>{{ filteredReviews().length }} assignments match the current filters.</p>
+      </div>
+
+      <div class="filters" aria-label="Review filters">
+        <label class="filter filter--search">
+          <span>Search</span>
+
+          <input
+            #searchInput
+            type="search"
+            placeholder="Identity, application, or entitlement"
+            [value]="searchTerm()"
+            (input)="updateSearch(searchInput.value)"
+          />
+        </label>
+
+        <label class="filter">
+          <span>Risk</span>
+
+          <select #riskSelect [value]="riskFilter()" (change)="updateRiskFilter(riskSelect.value)">
+            @for (option of riskOptions; track option.value) {
+              <option [value]="option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="filter">
+          <span>Decision</span>
+
+          <select
+            #decisionSelect
+            [value]="decisionFilter()"
+            (change)="updateDecisionFilter(decisionSelect.value)"
+          >
+            @for (option of decisionOptions; track option.value) {
+              <option [value]="option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="table-region" tabindex="0" aria-label="Scrollable access review table">
+      <table>
+        <caption class="visually-hidden">
+          Identity entitlement assignments included in the current access review campaign.
+        </caption>
+
+        <thead>
+          <tr>
+            <th scope="col">Identity</th>
+            <th scope="col">Application and entitlement</th>
+            <th scope="col">Risk</th>
+            <th scope="col">Last used</th>
+            <th scope="col">Due</th>
+            <th scope="col">Decision</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (review of filteredReviews(); track review.id) {
+            <tr>
+              <td>
+                <strong>{{ review.identityName }}</strong>
+                <span>{{ review.identityEmail }}</span>
+                <span>{{ review.department }}</span>
+              </td>
+
+              <td>
+                <strong>{{ review.applicationName }}</strong>
+                <span>{{ review.entitlementName }}</span>
+              </td>
+
+              <td>
+                <span [class]="'badge badge--' + review.risk">
+                  {{ review.risk | titlecase }}
+                </span>
+              </td>
+
+              <td>
+                {{ review.lastUsedAt | date: 'mediumDate' }}
+              </td>
+
+              <td>
+                {{ review.dueAt | date: 'mediumDate' }}
+              </td>
+
+              <td>
+                @if (review.decision === 'pending') {
+                  <div class="decision-actions">
+                    <button
+                      class="action action--approve"
+                      type="button"
+                      [attr.aria-label]="
+                        'Approve ' + review.entitlementName + ' for ' + review.identityName
+                      "
+                      (click)="recordDecision(review.id, 'approved')"
+                    >
+                      Approve
+                    </button>
+
+                    <button
+                      class="action action--revoke"
+                      type="button"
+                      [attr.aria-label]="
+                        'Revoke ' + review.entitlementName + ' from ' + review.identityName
+                      "
+                      (click)="recordDecision(review.id, 'revoked')"
+                    >
+                      Revoke
+                    </button>
+
+                    <button
+                      class="action"
+                      type="button"
+                      [attr.aria-label]="
+                        'Escalate ' + review.entitlementName + ' for ' + review.identityName
+                      "
+                      (click)="recordDecision(review.id, 'escalated')"
+                    >
+                      Escalate
+                    </button>
+                  </div>
+                } @else {
+                  <span [class]="'badge badge--' + review.decision">
+                    {{ review.decision | titlecase }}
+                  </span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty-state" colspan="6">
+                No access assignments match the current filters.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="activity-message" aria-live="polite">
+      {{ activityMessage() }}
+    </p>
+  </section>
+</section>
